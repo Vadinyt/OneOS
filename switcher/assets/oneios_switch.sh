@@ -1633,6 +1633,10 @@ command -v sha256sum >/dev/null 2>&1 || refuse "no sha256sum"
 P_MODEL=$(getprop ro.product.model)
 P_DEVICE=$(getprop ro.product.device)
 P_SOC=$(getprop ro.soc.model)
+# S23+ source profile only: stop before stage checks or any changes to One UI.
+case "$P_MODEL:$P_DEVICE" in
+    SM-S916*:*|*:dm2q) refuse "Galaxy S23+ hardware and thermal validation pending; switching is blocked" ;;
+esac
 S24U=0
 case "$P_MODEL" in SM-S928*) ;; *) S24U=1 ;; esac
 [ "$P_DEVICE" = e3q ] && [ "$P_SOC" = SM8650 ] || S24U=1
@@ -1669,7 +1673,7 @@ elif [ "$S24U" = 1 ]; then
             echo "WARNING: hand-off and the return to One UI in place are not verified on this phone here."
             echo "WARNING: A return that fails restarts the phone into One UI." ;;
         # The Galaxy S23 base (OneOS Profile s-8550, SM-S911/dm1q/SM8550; OneiOS issue 111): the base S23 only — the
-        # S23+ (dm2q) and S23 Ultra (dm3q) have no OneiOS host row yet, so they are not this case.
+        # S23+ (dm2q) is blocked above; the S23 Ultra (dm3q) is not this case.
         SM-S911*:dm1q:SM8550)
             echo "WARNING: Galaxy S23 (SM8550): using OneiOS's galaxy-s23 host row (1080x2340@120 fallback); this"
             echo "WARNING: switch, the watchdog hand-off and the return to One UI in place are not verified on this"

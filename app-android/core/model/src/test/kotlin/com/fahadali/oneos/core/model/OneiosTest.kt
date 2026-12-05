@@ -51,7 +51,7 @@ class OneiosTest {
     @Test
     fun theS24UltraTheS25sTheS26sAndTheA56AreOfferedOnlyTheS24UltraIsTested() {
         val offered = setOf(
-            Profiles.ID_S_ULTRA_8650, Profiles.ID_S_ULTRA_8750, Profiles.ID_S_PLUS_8750, Profiles.ID_S_8750, Profiles.ID_S_8550, Profiles.ID_S_ULTRA_8850,
+            Profiles.ID_S_ULTRA_8650, Profiles.ID_S_ULTRA_8750, Profiles.ID_S_PLUS_8750, Profiles.ID_S_8750, Profiles.ID_S_8550, Profiles.ID_S_PLUS_8550, Profiles.ID_S_ULTRA_8850,
             Profiles.ID_S_8850, Profiles.ID_S_8850_JP, Profiles.ID_S_9965, Profiles.ID_A56,
         )
         for (p in Profiles.BUILT_IN) {
@@ -81,8 +81,8 @@ class OneiosTest {
         // The Galaxy S23 (base, OneiOS issue 111): offered on s-8550 (SM-S911/dm1q/SM8550), untested here.
         assertTrue(OneiosSystem.offeredOn("SM-S911B", "dm1q", "SM8550"))
         assertFalse(OneiosSystem.testedOn(Profiles.resolve("SM-S911B", "dm1q", "SM8550").profile))
-        // The S23+ and S23 Ultra (dm2q/dm3q) have no OneiOS host row yet: not offered.
-        assertFalse(OneiosSystem.offeredOn("SM-S916B", "dm2q", "SM8550"))
+        // The S23+ has a diagnostic-only profile; the S23 Ultra remains unoffered.
+        assertTrue(OneiosSystem.offeredOn("SM-S916B", "dm2q", "SM8550"))
         assertFalse(OneiosSystem.offeredOn("SM-S918B", "dm3q", "SM8550"))
         // The S25 Edge has no OneiOS host row: not offered.
         assertFalse(OneiosSystem.offeredOn("SM-S937B", "psq", "SM8750"))
@@ -238,8 +238,8 @@ class OneiosTest {
 
     /**
      * OneiOS issue 111: the Galaxy S23 (base, SM-S911/dm1q/SM8550) gets the card and the iOS page, warned with its note
-     * naming the galaxy-s23 host row until the not-this-phone tick, makes iOS 27, and has no takeover. The S23+ and
-     * S23 Ultra (dm2q/dm3q) have no OneiOS host row yet, so they stay unoffered.
+     * naming the galaxy-s23 host row until the not-this-phone tick, makes iOS 27, and has no takeover.
+     * The S23+ is diagnostic-only; the S23 Ultra remains unoffered.
      */
     @Test
     fun theGalaxyS23IsOfferedAndWarnedWithItsNote() {
@@ -258,8 +258,8 @@ class OneiosTest {
         assertEquals(Level.OK, OneiosSystem.gate(p, ticked = false, notThisPhoneTicked = true).level)
         assertEquals("24A446", OneiosImageChoice.of(p).build)
         assertFalse(OneiosSystem.takeoverOfferedOn(p))
-        // The S23+ and the S23 Ultra have no OneiOS host row yet: same model family, but not this profile.
-        assertFalse(OneiosSystem.offeredOn("SM-S916B", "dm2q", "SM8550"))
+        // The S23+ has a separate diagnostic-only profile; the S23 Ultra remains unoffered.
+        assertTrue(OneiosSystem.offeredOn("SM-S916B", "dm2q", "SM8550"))
         assertFalse(OneiosSystem.offeredOn("SM-S918B", "dm3q", "SM8550"))
     }
 
@@ -269,6 +269,22 @@ class OneiosTest {
      * that table is offered without an app edit. A manifest that is not a JSON object is ignored (the built-in lists
      * are the fallback); a missing `devices` list is an empty set (never null after a valid object).
      */
+    @Test
+    fun s23PlusIsRecognisedButAllSwitchAcknowledgementsAreBlocked() {
+        val p = Profiles.resolve("SM-S916B", "dm2q", "SM8550").profile
+        assertEquals(Profiles.ID_S_PLUS_8550, p?.id)
+        assertTrue(OneiosSystem.offeredOn(p))
+        assertFalse(OneiosSystem.testedOn(p))
+        assertFalse(OneiosSystem.takeoverOfferedOn(p))
+        assertFalse(OneiosSystem.offeredOn("SM-S916B", "dm1q", "SM8550"))
+        assertFalse(OneiosSystem.offeredOn("SM-S916B", "dm2q", "SM8650"))
+        for (ticked in listOf(false, true)) for (other in listOf(false, true)) {
+            val gate = OneiosSystem.gate(p, ticked, other)
+            assertEquals(Level.BLOCK, gate.level)
+            assertEquals(OneiosSystem.R_S23_PLUS_VALIDATION, gate.reason)
+        }
+    }
+
     @Test
     fun hostDevicesOfReadsTheManifestFromTheStagedRuntime() {
         val json = """

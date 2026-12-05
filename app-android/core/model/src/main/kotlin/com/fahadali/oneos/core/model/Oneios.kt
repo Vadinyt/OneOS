@@ -73,6 +73,7 @@ object OneiosSystem {
         Profiles.ID_S_PLUS_8750,
         Profiles.ID_S_8750,
         Profiles.ID_S_8550,
+        Profiles.ID_S_PLUS_8550,
         Profiles.ID_S_ULTRA_8850,
         Profiles.ID_S_8850,
         Profiles.ID_S_8850_JP,
@@ -91,6 +92,7 @@ object OneiosSystem {
 
     const val R_NOT_THIS_PHONE = "oneios-not-this-phone"
     const val R_EXPERIMENTAL = "oneios-experimental"
+    const val R_S23_PLUS_VALIDATION = "oneios-s23-plus-validation-pending"
     const val GATE_ID = "gate-oneios"
 
     /** The not-this-phone warning's tick (OneiosSwitchConfirm's box; the owner's 2026-11-16 decision). */
@@ -123,9 +125,10 @@ object OneiosSystem {
             "host row (1080x2340@120 fallback); this switch, its watchdog hand-off and the return to One UI in place are " +
             "not verified on a Galaxy S25 here. A return that fails restarts the phone into One UI.",
         Profiles.ID_S_8550 to "On the Galaxy S23 this app makes and starts iOS 27 (24A446) with OneiOS's galaxy-s23 " +
-            "host row (1080x2340@120 fallback; the SM-S911 base, dm1q, SM8550 — the S23+ and S23 Ultra have no OneiOS " +
-            "host row yet); this switch, its watchdog hand-off and the return to One UI in place are not verified on a " +
+            "host row (1080x2340@120 fallback; the SM-S911 base, dm1q, SM8550); this switch, its watchdog hand-off and the return to One UI in place are not verified on a " +
             "Galaxy S23 here. A return that fails restarts the phone into One UI.",
+        Profiles.ID_S_PLUS_8550 to "The Galaxy S23+ (SM-S916, dm2q, SM8550) has an experimental source profile " +
+            "(galaxy-s23-plus). Hardware, thermal limits and return to One UI have not been verified. Switching is blocked.",
         Profiles.ID_S_8850 to S26_BASE_NOTE,
         Profiles.ID_S_8850_JP to S26_BASE_NOTE,
         Profiles.ID_S_9965 to S26_BASE_NOTE,
@@ -187,6 +190,10 @@ object OneiosSystem {
      * confirm screen), then OK.
      */
     fun gate(profile: PhoneProfile?, ticked: Boolean, notThisPhoneTicked: Boolean = false): Finding = when {
+        profile?.id == Profiles.ID_S_PLUS_8550 -> Finding(
+            GATE_ID, Level.BLOCK, "Galaxy S23+ validation pending",
+            NOT_THIS_PHONE_NOTES.getValue(Profiles.ID_S_PLUS_8550), R_S23_PLUS_VALIDATION,
+        )
         !testedOn(profile) && !notThisPhoneTicked -> Finding(
             GATE_ID, Level.WARN, "$NAME is mainly for the Galaxy S24 Ultra",
             "$NAME is mainly tested and working on the Galaxy S24 Ultra 5G (SM-S928B)" +
