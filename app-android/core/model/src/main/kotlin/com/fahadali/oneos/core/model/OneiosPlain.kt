@@ -163,6 +163,12 @@ object OneiosPlain {
             )
 
             // The phone and root (the preflight's first checks).
+            p.startsWith("galaxy s23+ hardware and thermal validation pending") ||
+                p.startsWith("the galaxy s23+ (sm-s916, dm2q, sm8550) has an experimental source profile") -> m(
+                "Galaxy S23+ validation pending",
+                "Switching is blocked until hardware, thermal and return-to-One-UI checks have been validated.",
+                OneiosFix.NONE, OneiosPart.PHONE,
+            )
             "galaxy s24 ultra" in p -> m(
                 "iOS 27 isn't for this phone",
                 "It runs on the Galaxy S24 Ultra (SM-S928), and on the Galaxy A56 (SM-A566) with iOS 16.5 (untested there).",

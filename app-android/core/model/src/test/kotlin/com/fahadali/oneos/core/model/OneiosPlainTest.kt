@@ -53,6 +53,23 @@ class OneiosPlainTest {
     }
 
     @Test
+    fun s23PlusValidationRefusalIsAnUnconditionalPhoneBlock() {
+        val raw = "Galaxy S23+ hardware and thermal validation pending; switching is blocked"
+        val gate = OneiosSystem.NOT_THIS_PHONE_NOTES.getValue(Profiles.ID_S_PLUS_8550)
+        for (problem in listOf(raw, "PREFLIGHT REFUSED: $raw", "root refused: $raw", gate)) {
+            for (kind in listOf(null, OneiosKind.RUNTIME, OneiosKind.IMAGE)) {
+                val m = of(problem, kind)
+                assertEquals("Galaxy S23+ validation pending", m.title)
+                assertEquals(OneiosPart.PHONE, m.part)
+                assertEquals(OneiosFix.NONE, m.fix)
+                assertEquals(Level.BLOCK, m.level)
+                assertPlain(m)
+            }
+        }
+        assertEquals(raw, of(raw).detail)
+    }
+
+    @Test
     fun eachPartIsWhereThePreflightChecksIt() {
         // This phone and root, before the stage.
         assertEquals(OneiosPart.PHONE, of("not running as root").part)
